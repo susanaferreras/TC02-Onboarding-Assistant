@@ -59,7 +59,35 @@ python main.py --benchmark   # + benchmark (Parte 4): CSV e informe en output/
 
 ## Estrategia de contexto
 
-<Cómo elegís los docs y FAQ de cada turno (filtro por departamento, keywords, día de onboarding), cuántos enviáis como máximo y cómo truncáis textos largos.>
+Los textos y claves que se analizan reciben dos **tratamientos**:  
+- Normalizado:  
+    ```bash
+    t = unicodedata.normalize('NFD', texto_str.lower())
+    return "".join(c for c in t if not unicodedata.combining(c))
+    ```
+- Tokenizado:  
+    ```bash
+    return set(re.findall(r'\w+(?:[-.]\w+)*', texto_normalizado))
+    ```
+
+**Clasifación de Documentos**
+
+Para la clasificación de los documentos, trabajamos con la consulta tokenizada a la que se añaden claves adicionales si se está en los 5 primeros días (además de trabajar con frases específicas de esos primeros días).  
+Las puntuaciones que se dan a los documentos son las siguientes:  
+- 50 puntos si el departamento del empleado es el mismo que el del documento  
+- 10 puntos si el documento es de los departamentos (people o it)  
+- 25 puntos cada vez que los tokens de la consulta+día aparezca en los tags del documento  
+- 15 puntos cada vez que los tokens de la consulta+día aparezca en el título del documento  
+- 5 puntos cada vez que los tokens de la consulta+día aparezca en el cuerpo del documento      
+- 2 puntos cada vez que la frase del día aparezca en el cuerpo o el título del documento  
+
+**Clasificación de FAQ**
+
+Para la clasificación de las faq, trabajamos con los documentos seleccionados anterioremente y con los datos tokenizados de las faq.  
+Las puntuaciones que se dan a las faq son las siguientes:
+- 50 puntos cada vez que los id de los documentos seleccionados estén en el doc_id de la faq
+- 25 puntos cada vez que los id de los documentos seleccionados estén en los tags de la faq
+- 5 puntos cada vez que los tokens de la consulta+día aparezca en la pretunta o respuesta de la faq   
 
 ## Robustez: vulnerable vs seguro
 
