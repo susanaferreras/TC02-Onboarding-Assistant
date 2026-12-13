@@ -28,16 +28,18 @@ def llamar_llm(
     #si no tenemos clave, salimos con stub
     if not os.getenv("GEMINI_API_KEY"):
         metricas = {
-            "elapsed_ms": 0,
-            "prompt_tokens": None,
-            "output_tokens": None,
-            "total_tokens": None,
+                    "elapsed_ms": 0,
+                    "prompt_tokens": None,
+                    "output_tokens": None,
+                    "total_tokens": None,
+                    "simulado": False,
         }
+
         if json_mode:
             return "{}", metricas
-        #return f"[stub {model}] Respuesta de prueba a un prompt de {len(prompt)} caracteres.", metricas
+
         return f"[MODELO {model}] No hay APIKEY instalada.", metricas
-    
+        #return f"[stub {model}] Respuesta de prueba a un prompt de {len(prompt)} caracteres.", metricas    
     else:
 
         #Crea el cliente
@@ -57,14 +59,17 @@ def llamar_llm(
             elapsed = int((time.perf_counter() - t0) * 1000)
 
             um = response.usage_metadata
-            
-            return (response.text or "").strip(), {
-                "elapsed_ms": elapsed,
-                "prompt_tokens": getattr(um, "prompt_token_count", None),
-                "output_tokens": getattr(um, "candidates_token_count", None),
-                "total_tokens": getattr(um, "total_token_count", None),
-                "simulado": False,
+
+            metricas = {
+                        "elapsed_ms": elapsed,
+                        "prompt_tokens": getattr(um, "prompt_token_count", None),
+                        "output_tokens": getattr(um, "candidates_token_count", None),
+                        "total_tokens": getattr(um, "total_token_count", None),
+                        "simulado": False,
             }
-        
+
+            return (response.text or "").strip(), metricas
+
         except Exception as e: 
             raise RuntimeError(e)
+        

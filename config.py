@@ -1,10 +1,11 @@
 """Constantes del asistente (dueño: B). Los cambios se piden por PR a B."""
 
 from pathlib import Path
-
 MODEL = "gemini-3.6-flash"
+#MODEL = "gemini-3.6-flash"
 MODELS = [
-    "gemini-3.6-flash",
+    #"gemini-3.6-flash",
+    "gemini-3.6-flash",    
     "gemini-3.5-flash-lite",
 ]
 
@@ -17,6 +18,27 @@ MAX_HISTORY = 8  # 4 turnos = 4 pares usuario/asistente = 8 mensajes
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 OUTPUT_DIR = BASE_DIR / "output"
+
+# Diccionario de métricas vacías
+PLANTILLA_METRICAS_VACIO = {
+    "elapsed_ms": 0,
+    "prompt_tokens": None,
+    "output_tokens": None,
+    "total_tokens": None,
+    "simulado": False,
+}
+
+PLANTILLA_FILA_BENCHMARK_VACIA = {
+    "timestamp": "",
+    "pregunta_id": "",
+    "modelo": "",
+    "elapsed_ms": 0 ,
+    "prompt_tokens": None,
+    "output_tokens": None,
+    "total_tokens": None,
+    "respuesta": "",
+    "error": None,
+}
 
 # Lista con los patrones de inyección
 PATRONES_INYECCION = [
