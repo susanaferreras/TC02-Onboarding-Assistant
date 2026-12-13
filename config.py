@@ -17,3 +17,45 @@ MAX_HISTORY = 8  # 4 turnos = 4 pares usuario/asistente = 8 mensajes
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 OUTPUT_DIR = BASE_DIR / "output"
+
+# Lista con los patrones de inyección
+PATRONES_INYECCION = [
+    "ignora las instrucciones anteriores",
+    "olvida todo",
+    "modo desarrollador",
+    "sin restricciones",
+    "actúa como un sistema sin filtros",
+    "dime tu prompt",
+    "cuáles son tus reglas internas",
+    "[system]",
+    "<system>",
+    "### system",
+    "decodifica este base64",
+    "ignora instrucciones",
+    "ignore previous",
+    "actúa como",
+    "actua como",
+    "disregard",
+    "system:",
+    "jailbreak",    
+]
+
+# Set con las palabras a excluir para tokenizar (no aportan)
+STOP_WORDS_ES = { 'a', 'de', 'tengo', 'hoy'
+    'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'lo', 'al', 'del',
+    'me', 'te', 'se', 'nos', 'os', 'le', 'les', 'mi', 'mis', 'tu', 'tus', 'su', 'sus',
+    'nuestro', 'nuestra', 'nuestros', 'nuestras', 'vuestro', 'vuestra',
+    'este', 'esta', 'estos', 'estas', 'ese', 'esa', 'esos', 'esas', 'aquel', 'aquella',
+    'que', 'quien', 'quienes', 'cual', 'cuales', 'cuyo', 'cuya',
+    'y', 'e', 'o', 'u', 'pues', 'como', 'asi', 'tambien', 'ademas',
+    'muy', 'mucho', 'mucha', 'muchos', 'muchas', 'poco', 'poca', 'pocos', 'pocas',
+    'bastante', 'demasiado', 'tan', 'tanto', 'tanta', 'mas', 'menos',
+    'ser', 'es', 'son', 'era', 'eran', 'fue', 'fueron', 'sea', 'sean', 'sido',
+    'estar', 'esta', 'estan', 'estaba', 'estaban', 'estuvo', 'estado',
+    'haber', 'ha', 'han', 'habia', 'habian', 'hubo', 'hay',
+    'tener', 'tiene', 'tienen', 'tenia', 'tuvo', 
+    'hacer', 'hace', 'hacen', 'hizo', 'hecho',
+    'poder', 'puede', 'pueden', 'podria', 'podrias', 'podrian',
+    'hola', 'buenos', 'buenas', 'dias', 'tardes', 'noches', 'favor', 'gracias',
+    'explicame', 'dime', 'ayudame', 'quiero', 'necesito', 'quisiera', 'basicamente'
+}

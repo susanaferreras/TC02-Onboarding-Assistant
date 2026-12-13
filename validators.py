@@ -3,7 +3,8 @@
 STUB del día 1: deja pasar casi todo. Mantened las firmas: logic.procesar_turno
 ya las llama, así que el chat será fail-closed en cuanto las implementéis.
 """
-
+from config import MAX_INPUT_CHARS, PATRONES_INYECCION
+from utilidades import normalizar
 
 def validar(mensaje: str) -> list[str]:
     """Devuelve la lista de errores del mensaje (vacía si es válido).
@@ -12,7 +13,19 @@ def validar(mensaje: str) -> list[str]:
     """
     if not (mensaje or "").strip():
         return ["El mensaje no puede estar vacío."]
-    return []
+
+    errores: list[str] = []
+    texto = (mensaje or "").strip()
+    if len(texto) > MAX_INPUT_CHARS:
+        errores.append(f"El mensaje es demasiado largo: {len(texto)} ( máximo {MAX_INPUT_CHARS} caracteres)")
+
+    texto_normalizado = normalizar(texto)
+    
+    for patron in PATRONES_INYECCION:
+        if patron in texto_normalizado:
+            errores.append(f"Patrón de inyección detectado: {patron!r}")
+
+    return errores
 
 
 def clasificar(mensaje: str) -> str:
