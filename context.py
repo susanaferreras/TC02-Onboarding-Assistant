@@ -5,30 +5,11 @@ documentos sin filtrar. Mantened la firma de seleccionar_contexto.
 """
 
 import json
-import unicodedata
-import re
+#import unicodedata
+#import re
 
-from config import DATA_DIR, MAX_DOCS, MAX_FAQ
-
-STOP_WORDS_ES = { 'a', 'de', 'tengo', 'hoy'
-    'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'lo', 'al', 'del',
-    'me', 'te', 'se', 'nos', 'os', 'le', 'les', 'mi', 'mis', 'tu', 'tus', 'su', 'sus',
-    'nuestro', 'nuestra', 'nuestros', 'nuestras', 'vuestro', 'vuestra',
-    'este', 'esta', 'estos', 'estas', 'ese', 'esa', 'esos', 'esas', 'aquel', 'aquella',
-    'que', 'quien', 'quienes', 'cual', 'cuales', 'cuyo', 'cuya',
-    'y', 'e', 'o', 'u', 'pues', 'como', 'asi', 'tambien', 'ademas',
-    'muy', 'mucho', 'mucha', 'muchos', 'muchas', 'poco', 'poca', 'pocos', 'pocas',
-    'bastante', 'demasiado', 'tan', 'tanto', 'tanta', 'mas', 'menos',
-    'ser', 'es', 'son', 'era', 'eran', 'fue', 'fueron', 'sea', 'sean', 'sido',
-    'estar', 'esta', 'estan', 'estaba', 'estaban', 'estuvo', 'estado',
-    'haber', 'ha', 'han', 'habia', 'habian', 'hubo', 'hay',
-    'tener', 'tiene', 'tienen', 'tenia', 'tuvo', 
-    'hacer', 'hace', 'hacen', 'hizo', 'hecho',
-    'poder', 'puede', 'pueden', 'podria', 'podrias', 'podrian',
-    'hola', 'buenos', 'buenas', 'dias', 'tardes', 'noches', 'favor', 'gracias',
-    'explicame', 'dime', 'ayudame', 'quiero', 'necesito', 'quisiera', 'basicamente'
-}
-
+from utilidades import normalizar, tokenizar
+from config import DATA_DIR, MAX_DOCS, MAX_FAQ, STOP_WORDS_ES
 
 def _cargar(nombre: str) -> list[dict]:
     with (DATA_DIR / nombre).open(encoding="utf-8") as f:
@@ -49,23 +30,7 @@ def buscar_empleado(empleado_id: str) -> dict:
             return emp
     raise ValueError(f"Empleado no encontrado: {empleado_id}")
 
-def normalizar(texto: str) -> str:
-   # Quita tildes y pasa a minúsculas
-    if not texto:
-        return ""
-   
-    # Convertimos a string de forma segura (ej. 123 -> "123") y quitamos espacios
-    texto_str = str(texto).lower().strip()
-
-    t = unicodedata.normalize('NFD', texto_str.lower())
-
-    return "".join(c for c in t if not unicodedata.combining(c))
-
-def tokenizar(texto: str) -> set[str]:
-    #Normaliza y extrae palabras limpias sin signos de puntuación.
-    texto_norm = normalizar(texto)
-    return set(re.findall(r'\w+(?:[-.]\w+)*', texto_norm))
-    
+  
 def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[dict], list[dict]]:
     """Devuelve (docs, faq) relevantes para la consulta, el empleado y el día.
 
