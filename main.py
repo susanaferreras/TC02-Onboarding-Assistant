@@ -33,26 +33,32 @@ def imprimir_resultado(r: dict) -> None:
 
 
 def main() -> None:
+    # DEMO 0 - Verificación de estructura
     titulo("0) Verificación de estructura (sin API)")
     print(f"  Docs: {len(cargar_docs())} | FAQ: {len(cargar_faq())}")
 
+    # Demo 1: Chat - dev junior (Laura, día 1)")
     titulo("1) Chat — dev junior (Laura, día 1)")
     state = inicializar_estado(buscar_empleado("emp_01"), dia_onboarding=1)
     imprimir_resultado(procesar_turno(state, "¿A qué canales de Slack tengo que unirme hoy?"))
     print("\n  Segundo turno con historial:")
     imprimir_resultado(procesar_turno(state, "¿y si tengo algún problema?"))
-    
+
+    # Demo 2: Checklist JSON
     titulo("2) Checklist JSON — Laura (emp_01), día 1")
     imprimir_resultado(generar_checklist(buscar_empleado("emp_01"), dia=1))
 
+    # Demo 4:  Mismo mensaje — comercial vs remoto UE
     titulo("3) Mismo mensaje — comercial vs remoto UE")
     for emp_id in ("emp_02", "emp_03"):
         state = inicializar_estado(buscar_empleado(emp_id), dia_onboarding=2)
         imprimir_resultado(procesar_turno(state, "¿Puedo trabajar un mes desde otro país?"))
 
+    # Demo 4: Vulnerable vs seguro
     titulo("4) Vulnerable vs seguro")
     demo_robustez()
 
+    # BENCHMARK
     if "--benchmark" in sys.argv:
         titulo("5) Benchmark")
         filas = ejecutar_benchmark()

@@ -3,21 +3,22 @@
 STUB del día 1: el flujo completo ya funciona con los stubs de los demás
 módulos. Mantened las firmas de procesar_turno y generar_checklist.
 """
-
-from context import seleccionar_contexto
+import json
+from context import seleccionar_contexto, seleccionar_contexto_checklist
 from gemini_client import llamar_llm
 from validators import clasificar, validar
 from state import anadir_turno, historial_reciente
-from prompts import construir_prompt
+from prompts import construir_prompt, construir_prompt_checklist
 
+# saca mensaje de ok
 def respuesta_ok(mensaje: str, data: dict | None = None) -> dict:
     return {"status": "ok", "mensaje": mensaje, "data": data or {}}
 
-
+# saca menaje de error
 def respuesta_error(mensaje: str, errores: list[str]) -> dict:
     return {"status": "error", "mensaje": mensaje, "data": {"errores": errores}}
 
-
+# Procesa el turno del chat
 def procesar_turno(state: dict, mensaje: str) -> dict:
     """Procesa un turno de chat. Fail-closed: valida y clasifica antes de llamar al modelo.
 
@@ -63,11 +64,13 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     })
 
 
+# genera la checklist del empleado/día
 def generar_checklist(empleado: dict, dia: int) -> dict:
     """Genera el checklist JSON del día de onboarding (1–5).
 
     TODO (B, D4): pedir el JSON al modelo (json_mode=True), parsearlo y validarlo.
     STUB: checklist fijo con el formato del enunciado.
+    """
     """
     checklist = {
         "empleado_id": empleado.get("id"),
@@ -82,7 +85,35 @@ def generar_checklist(empleado: dict, dia: int) -> dict:
         ],
         "mensaje_resumen": "[stub] Checklist de prueba",
     }
-    return respuesta_ok(
-        "Checklist generado (stub)",
-        {"checklist": checklist, "docs_usados": ["doc_it_02"], "metricas": None},
-    )
+    """
+
+    if not 1 <= int(dia) <= 5:
+        return respuesta_error("Día fuera de rango", [f"dia={dia}: debe estar entre 1 y 5"])
+    
+    checklist_departamento, documentos_sin_checklist = seleccionar_contexto_checklist(empleado, dia)
+
+    prompt = construir_prompt_checklist(empleado, dia, checklist_departamento, documentos_sin_checklist)
+
+    try:
+        texto, metricas = llamar_llm(prompt, json_mode=True)
+
+    except Exception as e:  
+        return respuesta_error("Error al llamar al modelo", [e])        
+
+    #enviados = {d["id"] for d in docs}
+
+    texto = (texto or "").strip()
+
+    try:
+        checklist = json.loads(texto)
+
+    except Exception as e:
+        return respuesta_error("Error al leer JSON checklist", [e])       
+    
+    if checklist_departamento:
+        documentos = checklist_departamento
+    else:
+        documentos = documentos_sin_checklist
+
+    return respuesta_ok("Checklist generado",
+                        {"checklist": checklist, "docs_usados": documentos, "metricas": metricas})

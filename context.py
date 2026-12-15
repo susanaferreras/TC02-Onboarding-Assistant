@@ -151,7 +151,7 @@ def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[
 
 # Selecciona el contexto de un checklist
 # Devuelve docs que corresponden al empleado y día
-def seleccionar_contexto_checklist(empleado: dict, dia: int) -> list[dict]:
+def seleccionar_contexto_checklist(empleado: dict, dia: int) -> tuple[list[dict], list[dict]]:
     """Docs para el checklist de un día: plan del departamento + docs propios del día.
 
     Día 1: plan + bienvenida + Slack (+ GitHub si es Engineering, portátil si no).
