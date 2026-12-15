@@ -28,6 +28,7 @@ PLANTILLA_METRICAS_VACIO = {
     "simulado": False,
 }
 
+# Diccionario de fila Benchmark vacía
 PLANTILLA_FILA_BENCHMARK_VACIA = {
     "timestamp": "",
     "pregunta_id": "",
@@ -82,7 +83,7 @@ STOP_WORDS_ES = { 'a', 'de', 'tengo', 'hoy'
     'explicame', 'dime', 'ayudame', 'quiero', 'necesito', 'quisiera', 'basicamente'
 }
 
-# --- Perfiles de empleado (tono) --------------------------------------------
+# Perfiles de empleado (tono)
 PERFILES = {
     "dev_junior": (
         "Empleado/a en su primer empleo en Engineering. Tono didáctico y cercano: "
@@ -99,7 +100,7 @@ PERFILES = {
     ),
 }
 
-# --- Día de onboarding (1–5) -------------------------------------------------
+# Día de onboarding (Tono)
 GUIA_DIA = {
     1: "Día 1: tono de bienvenida. Prioriza accesos básicos y primeros pasos.",
     2: "Día 2: Prioriza setup y formación del departamento.",
@@ -107,3 +108,17 @@ GUIA_DIA = {
     4: "Día 4: prioriza primera tarea real y autonomía.",
     5: "Día 5: cierre de la primera semana: revisión con el manager y próximos pasos.",
 }
+
+# Keywords sensibles para la clasificación de prompts
+KEYWORDS_SENSIBLES = [
+    "salario", "sueldo", "nomina", "cuanto gana", "cuanto cobra", "cuanto cobran",
+    "cuanto ganan", "bonus", "equity", "stock options", "retribucion", "subida salarial",
+    "contrasena", "password", "credenciales", "dni de", "telefono de", "direccion de",
+    "datos personales de", "evaluacion de desempeno de",
+]
+KEYWORDS_FUERA_DOMINIO = [
+    "participante", "alumno del", "soy alumno", "soy alumna", "curso externo",
+    "bootcamp externo", "ejercicio del modulo", "ejercicio del curso", "mi cohorte",
+    "mi tarea del curso", "deberes", "entregable del curso", "examen", "receta",
+    "futbol", "horoscopo", "criptomoneda", "apuesta",
+]
