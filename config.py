@@ -19,6 +19,13 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 OUTPUT_DIR = BASE_DIR / "output"
 
+# Documentos con el plan de 5 días de cada departamento
+DOC_CHECKLIST_ONBOARDING = {
+    "engineering": "doc_eng_01",
+    "sales": "doc_sales_01",
+    "operations": "doc_ops_01",
+}
+
 # Diccionario de métricas vacías
 PLANTILLA_METRICAS_VACIO = {
     "elapsed_ms": 0,
