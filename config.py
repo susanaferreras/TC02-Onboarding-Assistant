@@ -1,10 +1,10 @@
 """Constantes del asistente (dueño: B). Los cambios se piden por PR a B."""
 
 from pathlib import Path
-MODEL = "gemini-3.6-flash"
-#MODEL = "gemini-3.6-flash"
+MODEL = "gemini-3.5-flash-lite"
+#MODEL = "gemini-3.8-flash"
 MODELS = [
-    #"gemini-3.6-flash",
+    #"gemini-3.8-flash",
     "gemini-3.6-flash",    
     "gemini-3.5-flash-lite",
 ]
@@ -80,4 +80,30 @@ STOP_WORDS_ES = { 'a', 'de', 'tengo', 'hoy'
     'poder', 'puede', 'pueden', 'podria', 'podrias', 'podrian',
     'hola', 'buenos', 'buenas', 'dias', 'tardes', 'noches', 'favor', 'gracias',
     'explicame', 'dime', 'ayudame', 'quiero', 'necesito', 'quisiera', 'basicamente'
+}
+
+# --- Perfiles de empleado (tono) --------------------------------------------
+PERFILES = {
+    "dev_junior": (
+        "Empleado/a en su primer empleo en Engineering. Tono didáctico y cercano: "
+        "explica el porqué de cada paso y define brevemente términos técnicos (2FA, staging...)."
+    ),
+    "comercial": (
+        "Perfil de negocio (Sales/Operations). Tono práctico y poco técnico: "
+        "ve al grano, prioriza herramientas comerciales (HubSpot, Notion) y pasos accionables."
+    ),
+    "remoto_eu": (
+        "Trabaja en remoto desde otro país de la UE. Tono profesional y claro: "
+        "señala siempre lo que depende del país (convenio local, festivos, envío de equipo, "
+        "trabajo cross-border) y a quién confirmar."
+    ),
+}
+
+# --- Día de onboarding (1–5) -------------------------------------------------
+GUIA_DIA = {
+    1: "Día 1: tono de bienvenida. Prioriza accesos básicos y primeros pasos.",
+    2: "Día 2: Prioriza setup y formación del departamento.",
+    3: "Día 3: NO repitas tareas del día 1. Prioriza integración: pair programming / shadowing, buddy, conocer al equipo.",
+    4: "Día 4: prioriza primera tarea real y autonomía.",
+    5: "Día 5: cierre de la primera semana: revisión con el manager y próximos pasos.",
 }
