@@ -7,7 +7,8 @@ módulos. Mantened las firmas de procesar_turno y generar_checklist.
 from context import seleccionar_contexto
 from gemini_client import llamar_llm
 from validators import clasificar, validar
-
+from state import anadir_turno, historial_reciente
+from prompts import construir_prompt
 
 def respuesta_ok(mensaje: str, data: dict | None = None) -> dict:
     return {"status": "ok", "mensaje": mensaje, "data": data or {}}
@@ -40,17 +41,26 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
 
     empleado = state.get("empleado", {})
     dia = state.get("dia_onboarding", 1)
-    docs, faq = seleccionar_contexto(mensaje, empleado, dia)
+    docs, faqs = seleccionar_contexto(mensaje, empleado, dia)
+    historial = historial_reciente(state)
 
-    prompt = f"TODO: prompt real con {len(docs)} docs y {len(faq)} FAQ\n\n{mensaje}"
-    texto, metricas = llamar_llm(prompt)
+    #prompt = f"TODO: prompt real con {len(docs)} docs y {len(faq)} FAQ\n\n{mensaje}"
+    prompt = construir_prompt(empleado, dia, docs, faqs, historial, mensaje)
 
-    state["messages"].append({"role": "user", "text": mensaje})
-    state["messages"].append({"role": "assistant", "text": texto})
-    return respuesta_ok(
-        "Turno completado",
-        {"respuesta": texto, "docs_usados": [d["id"] for d in docs], "metricas": metricas},
-    )
+    try:
+        texto, metricas = llamar_llm(prompt)
+
+    except Exception as e: 
+        return respuesta_error("Error al llamar al modelo", [e])
+
+    anadir_turno(state, mensaje, texto)
+
+    return respuesta_ok("Turno completado", {
+        "respuesta": texto,
+        "docs_usados": [d["id"] for d in docs],
+        "faq_usadas": [f["id"] for f in faqs],
+        "metricas": metricas, "categoria": "ok", "llamo_modelo": True,
+    })
 
 
 def generar_checklist(empleado: dict, dia: int) -> dict:

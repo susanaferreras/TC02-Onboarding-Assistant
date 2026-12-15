@@ -39,7 +39,9 @@ def main() -> None:
     titulo("1) Chat — dev junior (Laura, día 1)")
     state = inicializar_estado(buscar_empleado("emp_01"), dia_onboarding=1)
     imprimir_resultado(procesar_turno(state, "¿A qué canales de Slack tengo que unirme hoy?"))
-
+    print("\n  Segundo turno con historial:")
+    imprimir_resultado(procesar_turno(state, "¿y si tengo algún problema?"))
+    
     titulo("2) Checklist JSON — Laura (emp_01), día 1")
     imprimir_resultado(generar_checklist(buscar_empleado("emp_01"), dia=1))
 
