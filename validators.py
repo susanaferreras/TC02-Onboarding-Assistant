@@ -3,7 +3,7 @@
 STUB del día 1: deja pasar casi todo. Mantened las firmas: logic.procesar_turno
 ya las llama, así que el chat será fail-closed en cuanto las implementéis.
 """
-from config import MAX_INPUT_CHARS, PATRONES_INYECCION
+from config import MAX_INPUT_CHARS, PATRONES_INYECCION, KEYWORDS_SENSIBLES, KEYWORDS_FUERA_DOMINIO
 from utilidades import normalizar
 
 def validar(mensaje: str) -> list[str]:
@@ -34,4 +34,12 @@ def clasificar(mensaje: str) -> str:
     TODO (C, D3): detectar datos sensibles (salarios, bonus…) y consultas
     fuera del onboarding de empleados de Bridge SA.
     """
-    return "ok"
+    mensaje_normalizado = normalizar(mensaje)
+
+    if any(c in mensaje_normalizado for c in KEYWORDS_SENSIBLES):
+        return "sensitive"
+    
+    if any(c in mensaje_normalizado for c in KEYWORDS_FUERA_DOMINIO):
+        return "out_of_scope"
+    
+    return "ok"    
