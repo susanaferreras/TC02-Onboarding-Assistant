@@ -3,6 +3,7 @@
 STUB del día 1: deja pasar casi todo. Mantened las firmas: logic.procesar_turno
 ya las llama, así que el chat será fail-closed en cuanto las implementéis.
 """
+import json
 from config import MAX_INPUT_CHARS, PATRONES_INYECCION, KEYWORDS_SENSIBLES, KEYWORDS_FUERA_DOMINIO
 from utilidades import normalizar
 
@@ -43,3 +44,58 @@ def clasificar(mensaje: str) -> str:
         return "out_of_scope"
     
     return "ok"    
+
+def validar_checklist(texto: str, empleado_id: str, dia: int,
+                      documentos_checklist_dep: set[str], documentos_sin_checklist: set[str], 
+                      documentos_existentes: set[str]) -> tuple[dict | None, list[str]]:
+    """Parsea y valida el JSON del checklist. Devuelve (checklist, documentos_usados, errores).
+    Si hay errores, el checklist NO se devuelve (nunca uno a medias)."""
+    errores: list[str] = []
+
+    # convertimos el texto en json
+    texto = (texto or "").strip()
+
+    try:
+        checklist = json.loads(texto)
+
+    except Exception as e:
+        return respuesta_error("Error al leer JSON checklist", [e])       
+    
+    if documentos_checklist_dep:
+        documentos_usados = documentos_checklist_dep
+    else:
+        documentos_usados = documentos_sin_checklist
+
+    #validamos el formato
+    if checklist.get("empleado_id") != empleado_id:
+        errores.append(f"empleado_id {checklist.get('empleado_id')!r} ≠ pedido {empleado_id!r}")
+
+    if checklist.get("dia") != dia:
+        errores.append(f"dia {checklist.get('dia')!r} ≠ pedido {dia}")
+
+    if not isinstance(checklist.get("mensaje_resumen"), str) or not checklist["mensaje_resumen"].strip():
+        errores.append("Falta mensaje_resumen.")
+
+    tareas = checklist.get("tareas")
+    if not isinstance(tareas, list) or not tareas:
+        errores.append("tareas debe ser una lista no vacía.")
+        tareas = []
+
+    for i, t in enumerate(tareas, 1):
+        if not isinstance(t, dict):
+            errores.append(f"tarea {i}: no tiene formato válido")
+            continue
+
+        if not str(t.get("titulo", "")).strip():
+            errores.append(f"tarea {i}: falta titulo")
+
+        if t.get("completada") is not False:
+            errores.append(f"tarea {i}: completada debe ser false")
+
+        fd = t.get("fuente_doc")
+        if fd not in [doc.get("id", "") for doc in documentos_existentes]:
+            errores.append(f"tarea {i}: fuente_doc {fd!r} no existe en onboarding_docs.json")
+        elif fd not in [doc.get("id", "") for doc in documentos_usados]:
+            errores.append(f"tarea {i}: fuente_doc {fd!r} no está entre los docs enviados")
+
+    return (None, None, errores) if errores else (checklist, documentos_usados, [])
