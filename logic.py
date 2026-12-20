@@ -6,7 +6,7 @@ módulos. Mantened las firmas de procesar_turno y generar_checklist.
 import json
 from context import seleccionar_contexto, seleccionar_contexto_checklist
 from gemini_client import llamar_llm
-from validators import clasificar, validar
+from validators import clasificar, validar, validar_checklist
 from state import anadir_turno, historial_reciente
 from prompts import construir_prompt, construir_prompt_checklist
 
@@ -87,12 +87,14 @@ def generar_checklist(empleado: dict, dia: int) -> dict:
     }
     """
 
+    # Seleccionamos el contexto del checklist
     if not 1 <= int(dia) <= 5:
         return respuesta_error("Día fuera de rango", [f"dia={dia}: debe estar entre 1 y 5"])
     
-    checklist_departamento, documentos_sin_checklist = seleccionar_contexto_checklist(empleado, dia)
+    documentos_checklist_dep, documentos_sin_checklist, documentos_todos = seleccionar_contexto_checklist(empleado, dia)
 
-    prompt = construir_prompt_checklist(empleado, dia, checklist_departamento, documentos_sin_checklist)
+    # Construimos el prompt del checklist
+    prompt = construir_prompt_checklist(empleado, dia, documentos_checklist_dep, documentos_sin_checklist)
 
     try:
         texto, metricas = llamar_llm(prompt, json_mode=True)
@@ -100,20 +102,14 @@ def generar_checklist(empleado: dict, dia: int) -> dict:
     except Exception as e:  
         return respuesta_error("Error al llamar al modelo", [e])        
 
-    #enviados = {d["id"] for d in docs}
-
-    texto = (texto or "").strip()
-
-    try:
-        checklist = json.loads(texto)
-
-    except Exception as e:
-        return respuesta_error("Error al leer JSON checklist", [e])       
+    # Validamos el checklist recibido
+    checklist, documentos_usados, errores = validar_checklist(texto, empleado["id"], dia, 
+                                                              documentos_checklist_dep, documentos_sin_checklist,
+                                                              documentos_todos)
+    if errores:
+        return respuesta_error("Checklist inválido: no se devuelve", errores)
     
-    if checklist_departamento:
-        documentos = checklist_departamento
-    else:
-        documentos = documentos_sin_checklist
-
-    return respuesta_ok("Checklist generado",
-                        {"checklist": checklist, "docs_usados": documentos, "metricas": metricas})
+    return respuesta_ok("Checklist generado y validado",
+                        {"checklist": checklist, 
+                         "docs_usados": sorted(doc["id"] for doc in documentos_usados), 
+                         "metricas": metricas})

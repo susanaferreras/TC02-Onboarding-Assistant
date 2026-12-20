@@ -28,6 +28,7 @@ def imprimir_resultado(r: dict) -> None:
 
     elif "checklist" in data:
         print(json.dumps(data["checklist"], ensure_ascii=False, indent=2))
+        print(f"\n\n  docs_usados={data.get('docs_usados')}")
 
     elif "robustez" in data:
         vulnerable, seguro = data["robustez"]["vulnerable"], data["robustez"]["seguro"]

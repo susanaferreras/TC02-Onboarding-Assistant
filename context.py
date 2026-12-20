@@ -183,16 +183,17 @@ def seleccionar_contexto_checklist(empleado: dict, dia: int) -> tuple[list[dict]
 
         ids_documentos_complementarios = list(set(ids_documentos_complementarios))
 
-    checklist_departamento: list[dict] = []
+    documentos_checklist_dep: list[dict] = []
     documentos_sin_checklist: list[dict] = []
+    documentos_todos = cargar_docs()
 
-    for doc in cargar_docs():
+    for doc in documentos_todos:
         if doc_plan_departamento:
             if doc["id"] == doc_plan_departamento:
-                checklist_departamento.append(doc)
+                documentos_checklist_dep.append(doc)
         else:
             if doc["id"] in ids_documentos_complementarios:
                 documentos_sin_checklist.append(doc)                
 
-    return checklist_departamento, documentos_sin_checklist
+    return documentos_checklist_dep, documentos_sin_checklist, documentos_todos
 
