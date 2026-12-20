@@ -11,7 +11,7 @@ from seguridad import demo_robustez, cargar_casos_trampa
 from context import buscar_empleado, cargar_docs, cargar_faq
 from logic import generar_checklist, procesar_turno, respuesta_ok
 from state import inicializar_estado
-
+from report import guardar_resultados_benchmark
 
 def titulo(texto: str) -> None:
     print("\n" + "=" * 60)
@@ -74,7 +74,11 @@ def main() -> None:
     if "--benchmark" in sys.argv:
         titulo("5) Benchmark")
         filas = ejecutar_benchmark()
-        print(f"  Filas: {len(filas)}")
+        #print(f"  Filas: {len(filas)}")
+        ruta_csv, ruta_md = guardar_resultados_benchmark(filas)
+
+        print("Ruta CSV:", ruta_csv)
+        print("Ruta .md:", ruta_md)
 
 
 if __name__ == "__main__":
