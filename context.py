@@ -5,34 +5,42 @@ documentos sin filtrar. Mantened la firma de seleccionar_contexto.
 """
 
 import json
-#import unicodedata
-#import re
 
 from utilidades import normalizar, tokenizar
 from config import DATA_DIR, MAX_DOCS, MAX_FAQ, STOP_WORDS_ES, DOC_CHECKLIST_ONBOARDING
 
+###########################################
 # Carga un fechero que recibe por parámetro
+###########################################
 def _cargar(nombre: str) -> list[dict]:
     with (DATA_DIR / nombre).open(encoding="utf-8") as f:
         return json.load(f)
 
+############################
 # Carga onboarding_docs.json
+############################
 def cargar_docs() -> list[dict]:
     return _cargar("onboarding_docs.json")
 
+###########################
 # Carga faq_onboarding.json
+###########################
 def cargar_faq() -> list[dict]:
     return _cargar("faq_onboarding.json")
 
+########################################################################
 # Carga empleados_demo.json y valida si existe el recibido por parámetro
+########################################################################
 def buscar_empleado(empleado_id: str) -> dict:
     for emp in _cargar("empleados_demo.json"):
         if emp["id"] == empleado_id:
             return emp
     raise ValueError(f"Empleado no encontrado: {empleado_id}")
 
+#######################################################
 # Puntua documentos y devuelve los de mejor puntuación
 # Recibe tokens de la consulta, empleado y día
+#######################################################
 def seleccionar_documentos(palabras: str, empleado: dict, dia: int) -> list[dict]:
 
     # normalizamos el departamento del empleado
@@ -91,8 +99,10 @@ def seleccionar_documentos(palabras: str, empleado: dict, dia: int) -> list[dict
     # cargamos los MAX_DOCS documentos con mayor puntuación
     return [doc for _, doc in puntos_documentos[:MAX_DOCS]]
 
+##################################################################
 # Puntua faqs y devuelve las de mejor puntuación
 # Recibe los tokens de la consulta y los documentos seleccionados 
+##################################################################
 def seleccionar_faqs(palabras: str, documentos_finales: list[dict]) -> list[dict]:
 
     doc_id_finales = {normalizar(d["id"]) for d in documentos_finales}
@@ -127,8 +137,10 @@ def seleccionar_faqs(palabras: str, documentos_finales: list[dict]) -> list[dict
 
     return [f for _, f in puntos_faq[:MAX_FAQ]]
 
+###################################################################
 # Selecciona el contexto de la consulta
 # Devuelve docs y faqs relevantes para la consulta, empleado y día
+###################################################################
 def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[dict], list[dict]]:
     """Devuelve (docs, faq) relevantes para la consulta, el empleado y el día.
 
@@ -148,9 +160,10 @@ def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[
 
     #return cargar_docs()[:MAX_DOCS], cargar_faq()[:MAX_FAQ]
 
-
+###################################################
 # Selecciona el contexto de un checklist
 # Devuelve docs que corresponden al empleado y día
+###################################################
 def seleccionar_contexto_checklist(empleado: dict, dia: int) -> tuple[list[dict], list[dict]]:
     """Docs para el checklist de un día: plan del departamento + docs propios del día.
 

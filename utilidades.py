@@ -1,7 +1,9 @@
 import unicodedata
 import re
 
+###########################################################
 # funciones que se pueden utilizar desde cualquier librería
+###########################################################
 def normalizar(texto: str) -> str:
    # Quita tildes y pasa a minúsculas
     if not texto:
@@ -14,8 +16,11 @@ def normalizar(texto: str) -> str:
 
     return "".join(c for c in t if not unicodedata.combining(c))
 
+#########################################################################################
+# función para tokenizar: normalizar y estraer palabras limpias sin signos de puntuación.
+#########################################################################################
 def tokenizar(texto: str) -> set[str]:
-    #Normaliza y extrae palabras limpias sin signos de puntuación.
     texto_norm = normalizar(texto)
+    
     return set(re.findall(r'\w+(?:[-.]\w+)*', texto_norm))
 

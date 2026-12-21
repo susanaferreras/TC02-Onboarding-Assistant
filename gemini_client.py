@@ -9,6 +9,9 @@ from config import MODEL, TEMPERATURE
 from google import genai
 from google.genai import types
 
+##############################################################################################
+# Llama al modelo elegido con el prompt generado y la temperatura definida. Elige salida JSON
+##############################################################################################
 def llamar_llm(
     prompt: str,
     *,

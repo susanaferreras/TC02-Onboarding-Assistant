@@ -7,9 +7,15 @@ from statistics import mean
 from pathlib import Path
 from config import OUTPUT_DIR, MODELS, TEMPERATURE
 
+#######################
+# devuelfe fecha y hora
+#######################
 def _stamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
+################################
+# devuelve las medias por modelo
+################################
 def medias_por_modelo(filas: list[dict]) -> dict[str, dict[str, float]]:
     ok = [f for f in filas if not f["error"]]
     lat: dict[str, list[int]] = defaultdict(list)
@@ -34,7 +40,9 @@ def medias_por_modelo(filas: list[dict]) -> dict[str, dict[str, float]]:
         }
     return resumen
 
-
+###############################
+# Genera "benchmark_informe.md"
+###############################
 def generar_reporte_md(filas: list[dict], csv_path: str) -> str:
     OUTPUT_DIR.mkdir(exist_ok=True)
 
@@ -72,23 +80,30 @@ def generar_reporte_md(filas: list[dict], csv_path: str) -> str:
     if errores:
         for e in errores:
             lineas.append(f"- `{e["pregunta_id"]}` × `{e["modelo"]}`: {e["error"]}")
+            lineas.append(f"   {e["respuesta"]}")            
     else:
         lineas.append("Ninguno.")
 
 
     # Añadimos las respuestas
     lineas += ["", "## Respuestas por caso", ""]
-    for f in filas:
-        resp = (f["respuesta"] or "").replace("\n", " ")
 
-        lineas.append(f"- **{f['pregunta_id']}** · `{f['modelo']}` · {f['elapsed_ms']} ms · "
-                      f"{f['total_tokens']} tok — {resp[:300]}")
-        
+    for f in filas:
+        if f["error"]:
+            resp = "[ERROR] - " + (f["error"] or "").replace("\n", " ")
+        else:
+            resp = "[OK] - " + (f["respuesta"] or "").replace("\n", " ")
+
+        lineas.append(f"- **{f['pregunta_id']}** · `{f['modelo']}` · {f['elapsed_ms']} ms · {f['total_tokens']} tokens")
+        lineas.append(f"  {resp[:1000]}")        
 
     path.write_text("\n".join(lineas), encoding="utf-8")
 
     return path
 
+#########################################
+# Guarda los resultados benchmark en csv
+#########################################
 def guardar_csv(filas: list[dict]) -> Path:
     OUTPUT_DIR.mkdir(exist_ok=True)
     path = OUTPUT_DIR / f"benchmark_resultados_{_stamp()}.csv"
@@ -103,8 +118,9 @@ def guardar_csv(filas: list[dict]) -> Path:
             writer.writerow(fila)
     return path
 
-
-# guarda .cvs con las FILA_BENCHMARK y genera informe.md 
+########################################################
+# guarda .csv con las FILA_BENCHMARK y genera informe.md
+######################################################### 
 def guardar_resultados_benchmark(filas: list[dict]) -> tuple[str, str]:
 
     if not filas:
