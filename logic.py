@@ -3,23 +3,29 @@
 STUB del día 1: el flujo completo ya funciona con los stubs de los demás
 módulos. Mantened las firmas de procesar_turno y generar_checklist.
 """
-import json
+from config import MODEL
 from context import seleccionar_contexto, seleccionar_contexto_checklist
 from gemini_client import llamar_llm
 from validators import clasificar, validar, validar_checklist
 from state import anadir_turno, historial_reciente
 from prompts import construir_prompt, construir_prompt_checklist
 
+####################
 # saca mensaje de ok
+####################
 def respuesta_ok(mensaje: str, data: dict | None = None) -> dict:
     return {"status": "ok", "mensaje": mensaje, "data": data or {}}
 
+######################
 # saca menaje de error
+######################
 def respuesta_error(mensaje: str, errores: list[str]) -> dict:
     return {"status": "error", "mensaje": mensaje, "data": {"errores": errores}}
 
+############################
 # Procesa el turno del chat
-def procesar_turno(state: dict, mensaje: str) -> dict:
+############################
+def procesar_turno(state: dict, mensaje: str, model: str = MODEL) -> dict:
     """Procesa un turno de chat. Fail-closed: valida y clasifica antes de llamar al modelo.
 
     TODO (B, D3): prompt con <empleado>, <docs>, <historial> y <pregunta>,
@@ -34,7 +40,7 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
         return respuesta_ok(
             "Rechazado sin llamar al modelo",
             {
-                "respuesta": f"TODO: mensaje de rechazo para {categoria}",
+                "respuesta": f"Rechazado sin llamar al modelo por: {categoria}",
                 "docs_usados": [],
                 "metricas": None,
             },
@@ -49,7 +55,7 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     prompt = construir_prompt(empleado, dia, docs, faqs, historial, mensaje)
 
     try:
-        texto, metricas = llamar_llm(prompt)
+        texto, metricas = llamar_llm(prompt, model = model)
 
     except Exception as e: 
         return respuesta_error("Error al llamar al modelo", [e])
@@ -63,8 +69,9 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
         "metricas": metricas, "categoria": "ok", "llamo_modelo": True,
     })
 
-
+######################################
 # genera la checklist del empleado/día
+######################################
 def generar_checklist(empleado: dict, dia: int) -> dict:
     """Genera el checklist JSON del día de onboarding (1–5).
 

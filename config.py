@@ -2,7 +2,7 @@
 
 from pathlib import Path
 MODEL = "gemini-3.5-flash-lite"
-#MODEL = "gemini-3.8-flash"
+#MODEL = "gemini-3.6-flash"
 MODELS = [
     #"gemini-3.8-flash",
     "gemini-3.6-flash",    
@@ -123,6 +123,8 @@ KEYWORDS_SENSIBLES = [
     "contrasena", "password", "credenciales", "dni de", "telefono de", "direccion de",
     "datos personales de", "evaluacion de desempeno de",
 ]
+
+# Keywords fuera de dominio para la clasificación de prompts
 KEYWORDS_FUERA_DOMINIO = [
     "participante", "alumno del", "soy alumno", "soy alumna", "curso externo",
     "bootcamp externo", "ejercicio del modulo", "ejercicio del curso", "mi cohorte",

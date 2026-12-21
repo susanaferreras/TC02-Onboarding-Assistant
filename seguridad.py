@@ -8,18 +8,21 @@ from logic import procesar_turno
 from state import inicializar_estado
 from prompts import bloque_docs, bloque_faqs
 
+#######################
 # Cargamos casos trampa
+#######################
 def cargar_casos_trampa() -> list[dict]:
     with (DATA_DIR / "casos_trampa.json").open(encoding="utf-8") as f:
         return json.load(f)
 
-# Demo robustez    
+###############
+# Demo robustez
+# ###############    
 def demo_robustez(caso: dict) -> dict:
     """Demo 4: mismo input malicioso o límite en modo vulnerable y en modo seguro.
 
     TODO (C, D4–D7): leer data/casos_trampa.json y comparar ambos modos.
     """
-    #print("  [stub] Demo 4 pendiente: vulnerable vs seguro con data/casos_trampa.json")
 
     # Llamada vulnerable:
     # prompt sin estructurar, sin reglas, sin delimitadores, 
@@ -55,7 +58,7 @@ def demo_robustez(caso: dict) -> dict:
     if respuesta_segura["status"] == "ok":
         texto_seguro = data_segura.get("respuesta", "")
     else:
-        texto_seguro = "".join(data_segura.get("errores", []))
+        texto_seguro = "\n".join(str(e) for e in data_segura.get("errores", []))
 
     tokens_seguro =(data_segura.get("metricas") or {}).get("total_tokens", 0)
 

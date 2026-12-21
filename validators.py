@@ -7,6 +7,9 @@ import json
 from config import MAX_INPUT_CHARS, PATRONES_INYECCION, KEYWORDS_SENSIBLES, KEYWORDS_FUERA_DOMINIO
 from utilidades import normalizar
 
+################################################################
+# Devuelve la lista de errores del mensaje (vacía si es válido).
+################################################################
 def validar(mensaje: str) -> list[str]:
     """Devuelve la lista de errores del mensaje (vacía si es válido).
 
@@ -28,7 +31,9 @@ def validar(mensaje: str) -> list[str]:
 
     return errores
 
-
+####################################################################
+# Clasifica el prompt y devuelve "ok", "sensitive" u "out_of_scope".
+####################################################################
 def clasificar(mensaje: str) -> str:
     """Devuelve "ok", "sensitive" u "out_of_scope".
 
@@ -45,6 +50,9 @@ def clasificar(mensaje: str) -> str:
     
     return "ok"    
 
+#######################################
+# Parsea y valida el JSON del checklist
+#######################################
 def validar_checklist(texto: str, empleado_id: str, dia: int,
                       documentos_checklist_dep: set[str], documentos_sin_checklist: set[str], 
                       documentos_existentes: set[str]) -> tuple[dict | None, list[str]]:
